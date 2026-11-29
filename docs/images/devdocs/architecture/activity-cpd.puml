@@ -1,0 +1,13 @@
+@startuml activity-cpd
+title CPD run (CpdAnalysis)
+start
+:FileCollector collects files;
+:CpdLexer per language tokenizes each file
+(CpdCapableLanguage.createCpdLexer);
+:Tokens of all files;
+:MatchAlgorithm finds duplicates
+(--minimum-tokens);
+:CPDReport;
+:CPDReportRenderer writes the report;
+stop
+@enduml
