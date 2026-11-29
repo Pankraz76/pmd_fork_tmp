@@ -1,0 +1,32 @@
+@startuml c4-component-core
+!include <C4/C4_Component>
+title pmd-core - main components (C4 level 3)
+LAYOUT_TOP_DOWN()
+
+Container(cli, "pmd-cli", "Java", "PmdCommand, CpdCommand")
+Container_Boundary(core, "pmd-core") {
+  Component(api, "PmdAnalysis", "public API", "Entry point, runs one analysis")
+  Component(loader, "RuleSetLoader", "lang.rule", "Loads rulesets from XML")
+  Component(files, "FileCollector", "lang.document", "Collects input files")
+  Component(reg, "LanguageProcessorRegistry", "lang", "Starts the needed languages")
+  Component(lp, "LanguageProcessor", "lang.impl.BatchLanguageProcessor", "Runs files of one language")
+  Component(proc, "AbstractPMDProcessor", "lang.impl", "Mono- or multi-threaded")
+  Component(run, "PmdRunnable", "lang.impl", "Processes one file")
+  Component(rules, "RuleSets / RuleApplicator / TreeIndex", "lang.rule.internal", "Rule chain")
+  Component(cache, "AnalysisCache", "cache.internal", "Incremental analysis")
+  Component(lst, "Listeners and renderers", "reporting, renderers", "GlobalAnalysisListener, FileAnalysisListener, Renderer")
+  Component(cpd, "CpdAnalysis", "cpd", "CpdLexer, MatchAlgorithm, CPD renderers")
+}
+Rel(cli, api, "Creates")
+Rel(cli, cpd, "Creates")
+Rel(api, loader, "Uses")
+Rel(api, files, "Uses")
+Rel(api, reg, "Creates")
+Rel(reg, lp, "Holds")
+Rel(lp, proc, "Starts")
+Rel(proc, run, "Runs per file")
+Rel(run, cache, "Checks")
+Rel(run, rules, "Applies")
+Rel(rules, lst, "Reports violations")
+Rel(cpd, files, "Uses")
+@enduml

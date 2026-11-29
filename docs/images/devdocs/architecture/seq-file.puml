@@ -1,0 +1,25 @@
+@startuml seq-file
+title The life of one file
+participant BatchLanguageProcessor as LP
+participant "AbstractPMDProcessor\n(Mono/MultiThread)" as P
+participant PmdRunnable as Run
+participant AnalysisCache as C
+participant Parser
+participant "RuleSets /\nRuleApplicator" as RS
+participant FileAnalysisListener as Lst
+LP -> LP : keep own files, initializeRules
+LP -> P : newFileProcessor(task).processFiles()
+P -> Run : run() per file
+Run -> Lst : startFileAnalysis(textFile)
+Run -> Run : ruleSets.applies(file)? else skip
+Run -> C : isUpToDate(document)?
+alt cached
+  C --> Lst : replay cached violations
+else not cached
+  Run -> Parser : parse(ParserTask)
+  Parser --> Run : RootNode
+  Run -> RS : apply(root, listener)
+  RS -> RS : index(root) into TreeIndex
+  RS -> Lst : onRuleViolation / onError
+end
+@enduml

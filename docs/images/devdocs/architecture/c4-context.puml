@@ -1,0 +1,18 @@
+@startuml c4-context
+!include <C4/C4_Context>
+title PMD - system context (C4 level 1)
+LAYOUT_TOP_DOWN()
+
+Person(dev, "Developer", "Runs PMD or CPD on source code")
+Person(author, "Rule / language author", "Writes rules and language modules")
+System_Ext(tools, "Build tools and IDEs", "Maven, Gradle, Ant, IDE plugins, CI")
+System(pmd, "PMD", "Static analysis (rules on ASTs) and copy-paste detection (CPD)")
+System_Ext(files, "Inputs", "Source files, ruleset XML, aux classpath")
+System_Ext(out, "Outputs", "Report (text, XML, SARIF, HTML, ...), exit code, cache file")
+
+Rel(dev, pmd, "pmd check / pmd cpd")
+Rel(tools, pmd, "PmdAnalysis / CpdAnalysis API")
+Rel(author, pmd, "Adds rules and languages")
+Rel(pmd, files, "Reads")
+Rel(pmd, out, "Writes")
+@enduml

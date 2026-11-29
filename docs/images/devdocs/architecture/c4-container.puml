@@ -1,0 +1,30 @@
+@startuml c4-container
+!include <C4/C4_Container>
+title PMD - modules (C4 level 2)
+LAYOUT_LEFT_RIGHT()
+
+Person(dev, "Developer")
+System_Ext(tools, "Build tools and IDEs")
+System_Boundary(pmd, "PMD repository") {
+  Container(cli, "pmd-cli", "Java, picocli", "pmd command: check, cpd, designer, cpd-gui, ast-dump")
+  Container(ant, "pmd-ant", "Java", "Ant tasks")
+  Container(core, "pmd-core", "Java", "Engine, language API, rule API, reporting, cache, CPD core")
+  Container(langs, "Language modules", "Java, JavaCC / ANTLR", "pmd-java, pmd-apex, pmd-xml, ...: parser, AST, rules, CPD lexer")
+  Container(deps, "pmd-languages-deps", "Maven", "All language modules")
+  Container(test, "pmd-test, pmd-test-schema", "Java", "Rule test framework and XML test format")
+  Container(langtest, "pmd-lang-test", "Kotlin", "Parser and AST test helpers")
+  Container(dist, "pmd-dist", "Maven assembly", "Binary zip, pmd / pmd.bat scripts")
+  Container(doc, "pmd-doc", "Java", "Rule docs generator, dead link check")
+}
+Rel(dev, cli, "Runs")
+Rel(tools, core, "Embeds")
+Rel(cli, core, "Uses")
+Rel(cli, deps, "Depends on")
+Rel(deps, langs, "Aggregates")
+Rel(ant, core, "Uses")
+Rel(langs, core, "Implements Language")
+Rel(langs, test, "Tests with")
+Rel(langs, langtest, "Tests with")
+Rel(dist, cli, "Packages")
+Rel(doc, langs, "Reads rules of")
+@enduml

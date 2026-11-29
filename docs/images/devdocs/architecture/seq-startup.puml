@@ -1,0 +1,21 @@
+@startuml seq-startup
+title Start-up of pmd check
+actor User
+participant "PmdCli /\nPmdCommand" as Cli
+participant PmdAnalysis as A
+participant RuleSetLoader as L
+participant FileCollector as F
+participant LanguageProcessorRegistry as R
+User -> Cli : pmd check -d src -R rulesets.xml
+Cli -> A : create(PMDConfiguration)
+A -> L : load rulesets
+A -> F : collect files (--dir, --file-list, --uri)
+Cli -> A : runAndReturnStats()
+A -> F : filterLanguages(applicable)
+A -> R : create(languages with rules + dependencies)
+loop each language
+  A -> R : getProcessor(lang).launchAnalysis(task)
+end
+A --> Cli : ReportStats
+Cli --> User : report + CliExitCode
+@enduml
